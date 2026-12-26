@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRTR CHAT</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.app{width:100%;max-width:1100px;min-height:100vh;margin:auto;background:#101010;border-inline:1px solid #292929}
+header{height:76px;padding:15px 22px;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between}
+.brand,.header-user{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:#e10600;display:grid;place-items:center;font-weight:bold;font-size:20px}
+header h1{font-size:21px;letter-spacing:1px}header p{font-size:11px;color:#888;margin-top:4px}.header-user span{font-size:13px;color:#bbb}
+.small-button{background:#191919;border:1px solid #333;color:#ddd;padding:9px 12px;border-radius:8px}
+.primary{width:100%;padding:13px;border:0;border-radius:9px;background:#e10600;color:white;font-weight:bold}.primary:hover{background:#bd0803}
+input{width:100%;padding:13px;background:#191919;border:1px solid #333;border-radius:9px;color:white;outline:none;margin:8px 0 12px}
+input:focus{border-color:#e10600}label{display:block;font-size:13px;margin-top:8px}
+.auth{width:100%;max-width:430px;margin:55px auto;padding:25px}.auth h2{font-size:26px;margin-bottom:8px}
+.sub{color:#888;font-size:13px;margin-bottom:24px;line-height:1.5}.switch{text-align:center;color:#888;font-size:13px;margin-top:20px}.switch span{color:#ff3933;cursor:pointer}
+.message-status{min-height:20px;margin-top:12px;text-align:center;color:#ff6666;font-size:13px;line-height:1.5}.success{color:#52d68a}
+.workspace{height:calc(100vh - 76px);min-height:560px;display:grid;grid-template-columns:310px 1fr}
+.sidebar{border-right:1px solid #292929;overflow-y:auto}.sidebar-top{padding:18px;border-bottom:1px solid #292929}.sidebar-top h2{font-size:18px;margin-bottom:15px}
+.section-label{color:#777;font-size:11px;letter-spacing:1px;padding:16px 18px 8px}
+.contact{width:100%;display:flex;align-items:center;gap:11px;padding:12px 18px;background:transparent;border:0;color:white;text-align:left;border-bottom:1px solid #1c1c1c}
+.contact:hover,.contact.active{background:#1b1b1b}.avatar{width:38px;height:38px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:#292929;color:#ff514b;font-weight:bold}
+.contact-info{min-width:0;flex:1}.contact-info strong{display:block;font-size:13px}.contact-info small{display:block;color:#888;margin-top:4px}
+.empty-list{padding:12px 18px;color:#777;font-size:12px}.request-actions{display:flex;gap:6px;margin-top:8px}
+.request-actions button{border:1px solid #444;border-radius:6px;padding:6px 9px;background:#191919;color:#ddd;font-size:11px}
+.request-actions .accept{background:#176b3b;border-color:#176b3b;color:white}.request-actions .reject{border-color:#7c211d;color:#ff8a84}
+.chat-area{display:flex;flex-direction:column;min-width:0}.chat-top{min-height:67px;padding:12px 20px;border-bottom:1px solid #292929;display:flex;align-items:center;gap:11px}
+.chat-top strong{font-size:14px}.chat-top small{display:block;color:#888;margin-top:4px}
+.chat-content{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.welcome{margin:auto;text-align:center;color:#777;max-width:320px;line-height:1.6;font-size:14px}
+.bubble{max-width:75%;padding:11px 14px;border-radius:13px;background:#242424;align-self:flex-start;overflow-wrap:anywhere;font-size:14px;line-height:1.45}
+.bubble.mine{background:#a90905;align-self:flex-end}.bubble time{display:block;font-size:10px;color:#ddd;opacity:.7;margin-top:5px;text-align:right}
+.chat-form{padding:15px 18px;border-top:1px solid #292929;display:flex;gap:10px}.chat-form input{margin:0;min-width:0}.chat-form button{width:90px;flex-shrink:0}
+.notice{padding:10px 18px;color:#777;font-size:11px;text-align:center;border-top:1px solid #222}
+footer{text-align:center;color:#555;font-size:11px;padding:15px;border-top:1px solid #292929}
+
+.chat-call-actions{margin-left:auto;display:flex;gap:8px}
+.call-button{border:1px solid #444;background:#191919;color:#fff;border-radius:8px;padding:9px 11px;font-size:12px}
+.call-button:hover{border-color:#e10600}
+.call-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:18px}
+.call-panel{width:100%;max-width:620px;background:#151515;border:1px solid #8e1713;border-radius:16px;padding:22px;box-shadow:0 0 35px #e1060033}
+.call-panel h2{text-align:center;font-size:21px;margin-bottom:8px}
+.call-status{text-align:center;color:#aaa;font-size:13px;margin:8px 0 18px;min-height:18px}
+.call-videos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.call-videos video{width:100%;aspect-ratio:4/3;object-fit:cover;background:#080808;border:1px solid #333;border-radius:10px}
+.call-videos.audio-only{display:none}
+.call-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:18px}
+.call-controls button{border:1px solid #444;background:#242424;color:#fff;border-radius:9px;padding:11px 15px}
+.call-controls .danger{background:#a90905;border-color:#a90905}
+.incoming-actions{display:flex;justify-content:center;gap:12px;margin-top:18px}
+.incoming-actions button{border:0;border-radius:9px;padding:12px 18px;color:#fff;font-weight:bold}
+.incoming-actions .accept{background:#176b3b}.incoming-actions .reject{background:#a90905}
+@media(max-width:650px){.chat-call-actions{gap:5px}.call-button{padding:8px 7px;font-size:10px}.call-panel{padding:15px}.call-videos{grid-template-columns:1fr}.call-videos video{max-height:210px}}
+@media(max-width:650px){.workspace{grid-template-columns:130px 1fr}.sidebar-top{padding:10px}.sidebar-top h2{font-size:14px}.sidebar-top input{font-size:11px;padding:10px}.contact{padding:11px 7px;gap:6px;flex-direction:column}.contact-info{text-align:center;width:100%}.contact-info strong{font-size:11px;overflow-wrap:anywhere}.contact-info small{font-size:10px}.section-label{padding:13px 7px 8px;font-size:9px}.chat-content{padding:12px}.bubble{max-width:90%}header{padding:12px}header h1{font-size:17px}.header-user span{display:none}.request-actions{justify-content:center;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">C</div><div><h1>CRTR CHAT</h1><p>MESSAGERIE PRIVÉE</p></div></div>
+  <div class="header-user hidden" id="headerUser"><span id="currentPseudo"></span><button class="small-button" id="logoutBtn">Déconnexion</button></div>
+</header>
+<main id="authScreen" class="auth">
+  <section id="login"><h2>Bienvenue.</h2><p class="sub">Connecte-toi pour rejoindre CRTR CHAT.</p>
+    <label>Adresse e-mail</label><input id="loginEmail" type="email" placeholder="ton@email.com">
+    <label>Mot de passe</label><input id="loginPass" type="password" placeholder="Ton mot de passe">
+    <button class="primary" id="loginBtn">Se connecter</button>
+    <p class="switch">Pas encore de compte ? <span id="showRegister">Créer un compte</span></p>
+  </section>
+  <section id="register" class="hidden"><h2>Créer un compte.</h2><p class="sub">Rejoins la communauté CRTR CHAT.</p>
+    <label>Choisis ton pseudo</label><input id="newPseudo" maxlength="20" placeholder="Ex : Carter123">
+    <label>Adresse e-mail</label><input id="newEmail" type="email" placeholder="ton@email.com">
+    <label>Mot de passe</label><input id="newPass" type="password" placeholder="8 caractères minimum">
+    <button class="primary" id="registerBtn">Créer mon compte</button>
+    <p class="switch">Déjà inscrit ? <span id="showLogin">Se connecter</span></p>
+  </section>
+  <p id="authMessage" class="message-status"></p>
+</main>
+<main id="chatScreen" class="hidden"><div class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-top"><h2>Messages</h2><label>Rechercher un pseudo</label><input id="searchPseudo" placeholder="Ex : Carter123"><button class="primary" id="searchBtn">Envoyer une demande</button><p id="searchMessage" class="message-status"></p></div>
+    <p class="section-label">DEMANDES REÇUES</p><div id="incomingList"><p class="empty-list">Aucune demande.</p></div>
+    <p class="section-label">DEMANDES ENVOYÉES</p><div id="outgoingList"><p class="empty-list">Aucune demande.</p></div>
+    <p class="section-label">CONVERSATIONS ACCEPTÉES</p><div id="conversationList"><p class="empty-list">Aucune conversation.</p></div>
+  </aside>
+  <section class="chat-area">
+    <div class="chat-top">
+      <div class="avatar" id="chatAvatar">C</div>
+      <div><strong id="chatName">CRTR CHAT</strong><small id="chatSubtitle">Sélectionne une conversation acceptée</small></div>
+      <div class="chat-call-actions hidden" id="chatCallActions">
+        <button class="call-button" id="audioCallBtn" type="button">☎ Audio</button>
+        <button class="call-button" id="videoCallBtn" type="button">▣ Vidéo</button>
+      </div>
+    </div>
+    <div class="chat-content" id="chatContent"><div class="welcome"><h2>Bienvenue sur CRTR CHAT.</h2><p>Recherche un utilisateur. Vous devez accepter mutuellement la demande avant de discuter.</p></div></div>
+    <form class="chat-form hidden" id="sendForm"><input id="messageInput" maxlength="2000" placeholder="Écris ton message..." autocomplete="off"><button class="primary" type="submit">Envoyer</button></form>
+    <div class="notice">Ne partage jamais ton mot de passe, ton adresse ou tes informations personnelles.</div>
+  </section>
+</div>
+  <div id="callOverlay" class="call-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+    <section class="call-panel">
+      <h2 id="callTitle">Appel CRTR CHAT</h2>
+      <p class="call-status" id="callStatus">Connexion...</p>
+      <div class="call-videos" id="callVideos">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <video id="localVideo" autoplay muted playsinline></video>
+      </div>
+      <audio id="remoteAudio" autoplay></audio>
+      <div id="incomingCallActions" class="incoming-actions hidden">
+        <button class="accept" id="acceptCallBtn" type="button">Accepter</button>
+        <button class="reject" id="rejectCallBtn" type="button">Refuser</button>
+      </div>
+      <div id="activeCallControls" class="call-controls hidden">
+        <button id="muteCallBtn" type="button">Couper le micro</button>
+        <button id="cameraCallBtn" type="button">Couper la caméra</button>
+        <button id="endCallBtn" class="danger" type="button">Raccrocher</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>CRTR CHAT © 2026 — VERSION BÊTA</footer>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey:"AIzaSyCwFp1p0gqCOfUoP4lPv_BTV7yTbX6P0Sw",
+  authDomain:"crtr-chat.firebaseapp.com",
+  projectId:"crtr-chat",
+  storageBucket:"crtr-chat.firebasestorage.app",
+  messagingSenderId:"811892666293",
+  appId:"1:811892666293:web:3a891a1b89ea2b5b0db3fc",
+  measurementId:"G-95EZ4TKSTJ"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore(), $=id=>document.getElementById(id);
+let currentUser=null,currentProfile=null,activeConversation=null;
+let stopConversationListener=null,stopMessageListener=null,stopIncomingListener=null,stopOutgoingListener=null;
+let activeOtherUid=null;
+let peerConnection=null,localCallStream=null,remoteCallStream=null;
+let activeCallRef=null,incomingCallRef=null,stopIncomingCallListener=null,stopCallListener=null,stopCandidateListener=null;
+let callRole=null,callType=null,callDocCreated=false,pendingLocalCandidates=[],pendingRemoteCandidates=[];
+
+function setStatus(id,text,success=false){const el=$(id);el.textContent=text;el.classList.toggle("success",success)}
+function friendlyError(error){
+  const errors={"auth/email-already-in-use":"Cette adresse e-mail possède déjà un compte.","auth/invalid-email":"Adresse e-mail invalide.","auth/weak-password":"Mot de passe trop faible.","auth/user-not-found":"Aucun compte trouvé avec cet e-mail.","auth/wrong-password":"Mot de passe incorrect.","auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/too-many-requests":"Trop de tentatives. Réessaie plus tard.","permission-denied":"Accès refusé par les règles Firebase."};
+  return errors[error.code]||"Erreur : "+error.message;
+}
+function showLogin(){$("register").classList.add("hidden");$("login").classList.remove("hidden");setStatus("authMessage","")}
+function showRegister(){$("login").classList.add("hidden");$("register").classList.remove("hidden");setStatus("authMessage","")}
+$("showRegister").addEventListener("click",showRegister);$("showLogin").addEventListener("click",showLogin);
+
+$("registerBtn").addEventListener("click",async()=>{
+  const pseudo=$("newPseudo").value.trim(),email=$("newEmail").value.trim(),password=$("newPass").value;
+  if(!/^[a-zA-Z0-9_]{3,20}$/.test(pseudo))return setStatus("authMessage","Pseudo invalide : 3 à 20 caractères, lettres, chiffres ou _.");
+  if(!email||password.length<8)return setStatus("authMessage","Vérifie ton e-mail et utilise au moins 8 caractères pour le mot de passe.");
+  $("registerBtn").disabled=true;setStatus("authMessage","Création du compte...");
+  try{
+    const existing=await db.collection("users").where("usernameLower","==",pseudo.toLowerCase()).limit(1).get();
+    if(!existing.empty)return setStatus("authMessage","Ce pseudo est déjà utilisé.");
+    const credential=await auth.createUserWithEmailAndPassword(email,password);
+    await db.collection("users").doc(credential.user.uid).set({username:pseudo,usernameLower:pseudo.toLowerCase(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    setStatus("authMessage","Compte créé !",true);
+  }catch(error){setStatus("authMessage",friendlyError(error))}
+  finally{$("registerBtn").disabled=false}
+});
+$("loginBtn").addEventListener("click",async()=>{
+  const email=$("loginEmail").value.trim(),password=$("loginPass").value;
+  if(!email||!password)return setStatus("authMessage","Entre ton e-mail et ton mot de passe.");
+  $("loginBtn").disabled=true;setStatus("authMessage","Connexion...");
+  try{await auth.signInWithEmailAndPassword(email,password)}catch(error){setStatus("authMessage",friendlyError(error))}
+  finally{$("loginBtn").disabled=false}
+});
+auth.onAuthStateChanged(async user=>{
+  currentUser=user;
+  if(!user){currentProfile=null;activeConversation=null;stopListeners();$("authScreen").classList.remove("hidden");$("chatScreen").classList.add("hidden");$("headerUser").classList.add("hidden");return}
+  try{
+    const profile=await db.collection("users").doc(user.uid).get();
+    if(!profile.exists){setStatus("authMessage","Profil introuvable.");await auth.signOut();return}
+    currentProfile=profile.data();$("authScreen").classList.add("hidden");$("chatScreen").classList.remove("hidden");$("headerUser").classList.remove("hidden");$("currentPseudo").textContent=currentProfile.username;
+    loadConversations();loadRequests();listenIncomingCalls();
+  }catch(error){setStatus("authMessage",friendlyError(error))}
+});
+
+$("searchBtn").addEventListener("click",sendRequest);
+$("searchPseudo").addEventListener("keydown",e=>{if(e.key==="Enter")sendRequest()});
+async function sendRequest(){
+  const pseudo=$("searchPseudo").value.trim().toLowerCase();
+  if(!pseudo)return setStatus("searchMessage","Entre un pseudo.");
+  if(pseudo===currentProfile.usernameLower)return setStatus("searchMessage","Tu ne peux pas t'envoyer une demande.");
+  $("searchBtn").disabled=true;setStatus("searchMessage","Recherche...");
+  try{
+    const result=await db.collection("users").where("usernameLower","==",pseudo).limit(1).get();
+    if(result.empty)return setStatus("searchMessage","Aucun utilisateur trouvé.");
+    const target=result.docs[0],otherUid=target.id;
+    const conversations=await db.collection("conversations").where("participants","array-contains",currentUser.uid).get();
+    const existing=conversations.docs.find(d=>d.data().status==="accepted" && d.data().participants.includes(otherUid));
+    if(existing){setStatus("searchMessage","Vous avez déjà une conversation.",true);return openConversation(existing.id,target.data())}
+    const ownRef=db.collection("requests").doc(currentUser.uid+"_"+otherUid);
+    const reverseRef=db.collection("requests").doc(otherUid+"_"+currentUser.uid);
+    const resultStatus=await db.runTransaction(async tx=>{
+      const own=await tx.get(ownRef),reverse=await tx.get(reverseRef);
+      if(reverse.exists&&reverse.data().status==="pending"){
+        tx.update(reverseRef,{status:"accepted",acceptedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        const convRef=db.collection("conversations").doc(currentUser.uid+"_"+otherUid);
+        tx.set(convRef,{participants:[otherUid,currentUser.uid],status:"accepted",requestId:reverseRef.id,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+        return "mutual";
+      }
+      if(own.exists&&own.data().status==="pending")return "pending";
+      const payload={senderId:currentUser.uid,receiverId:otherUid,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+      if(own.exists)tx.update(ownRef,payload);else tx.set(ownRef,payload);
+      return "sent";
+    });
+    if(resultStatus==="mutual")setStatus("searchMessage","Demande réciproque : conversation acceptée !",true);
+    else if(resultStatus==="pending")setStatus("searchMessage","Tu as déjà envoyé une demande.",true);
+    else setStatus("searchMessage","Demande envoyée. En attente de sa réponse.",true);
+    loadRequests();loadConversations();
+  }catch(error){setStatus("searchMessage",friendlyError(error))}
+  finally{$("searchBtn").disabled=false}
+}
+
+function placeholder(text){const p=document.createElement("p");p.className="empty-list";p.textContent=text;return p}
+function makeContact(profile,subtitle,click,extra){
+  const button=document.createElement("div");button.className="contact";
+  const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=(profile.username||"?").charAt(0).toUpperCase();
+  const info=document.createElement("div");info.className="contact-info";
+  const name=document.createElement("strong");name.textContent=profile.username||"Utilisateur";
+  const detail=document.createElement("small");detail.textContent=subtitle;info.append(name,detail);button.append(avatar,info);
+  if(click)button.addEventListener("click",click);if(extra)button.append(extra);return button;
+}
+function loadRequests(){
+  if(stopIncomingListener)stopIncomingListener();if(stopOutgoingListener)stopOutgoingListener();
+  stopIncomingListener=db.collection("requests").where("receiverId","==",currentUser.uid).where("status","==","pending").onSnapshot(async snap=>{
+    const list=$("incomingList");list.replaceChildren();
+    const pending=snap.docs.filter(d=>d.data().status==="pending");if(pending.length===0)list.appendChild(placeholder("Aucune demande."));
+    for(const doc of pending){
+      try{const p=await db.collection("users").doc(doc.data().senderId).get();if(!p.exists)continue;
+        const actions=document.createElement("div");actions.className="request-actions";
+        const accept=document.createElement("button");accept.className="accept";accept.textContent="Accepter";accept.addEventListener("click",()=>acceptRequest(doc.id,doc.data()));
+        const reject=document.createElement("button");reject.className="reject";reject.textContent="Refuser";reject.addEventListener("click",()=>rejectRequest(doc.id));
+        actions.append(accept,reject);list.appendChild(makeContact(p.data(),"Souhaite discuter avec toi",null,actions));
+      }catch(e){console.error(e)}
+    }
+  },e=>setStatus("searchMessage",friendlyError(e)));
+  stopOutgoingListener=db.collection("requests").where("senderId","==",currentUser.uid).where("status","==","pending").onSnapshot(async snap=>{
+    const list=$("outgoingList");list.replaceChildren();const pending=snap.docs.filter(d=>d.data().status==="pending");if(pending.length===0)list.appendChild(placeholder("Aucune demande envoyée."));
+    for(const doc of pending){try{const p=await db.collection("users").doc(doc.data().receiverId).get();if(p.exists)list.appendChild(makeContact(p.data(),"En attente de réponse",null,null))}catch(e){console.error(e)}}
+  },e=>setStatus("searchMessage",friendlyError(e)));
+}
+async function acceptRequest(requestId,request){
+  try{
+    const reqRef=db.collection("requests").doc(requestId),convRef=db.collection("conversations").doc(request.senderId+"_"+request.receiverId);
+    await db.runTransaction(async tx=>{
+      const req=await tx.get(reqRef);if(!req.exists||req.data().status!=="pending"||req.data().receiverId!==currentUser.uid)throw new Error("Cette demande n'est plus disponible.");
+      tx.update(reqRef,{status:"accepted",acceptedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      tx.set(convRef,{participants:[request.senderId,request.receiverId],status:"accepted",requestId:requestId,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    });
+    loadConversations();loadRequests();setStatus("searchMessage","Demande acceptée. Vous pouvez discuter.",true);
+  }catch(e){setStatus("searchMessage",friendlyError(e))}
+}
+async function rejectRequest(requestId){
+  try{await db.collection("requests").doc(requestId).update({status:"declined",respondedAt:firebase.firestore.FieldValue.serverTimestamp()});loadRequests()}
+  catch(e){setStatus("searchMessage",friendlyError(e))}
+}
+function loadConversations(){
+  if(stopConversationListener)stopConversationListener();
+  stopConversationListener=db.collection("conversations").where("participants","array-contains",currentUser.uid).onSnapshot(async snap=>{
+    const list=$("conversationList");list.replaceChildren();if(snap.empty)list.appendChild(placeholder("Aucune conversation."));
+    for(const doc of snap.docs){if(doc.data().status!=="accepted")continue;const data=doc.data(),otherUid=data.participants.find(uid=>uid!==currentUser.uid);if(!otherUid)continue;
+      try{const p=await db.collection("users").doc(otherUid).get();if(!p.exists)continue;const profile=p.data();
+        list.appendChild(makeContact(profile,"Conversation acceptée",()=>openConversation(doc.id,profile)));
+      }catch(e){console.error(e)}
+    }
+  },e=>setStatus("searchMessage",friendlyError(e)));
+}
+async function openConversation(id,profile){
+  const conversation=await db.collection("conversations").doc(id).get();
+  if(!conversation.exists || conversation.data().status!=="accepted" || !conversation.data().participants.includes(currentUser.uid)){
+    activeConversation=null;$("sendForm").classList.add("hidden");$("chatContent").textContent="Cette conversation n’est pas acceptée.";return;
+  }
+  activeConversation=id;activeOtherUid=conversation.data().participants.find(uid=>uid!==currentUser.uid);
+  $("chatName").textContent=profile.username;$("chatSubtitle").textContent="Conversation privée acceptée";$("chatAvatar").textContent=profile.username.charAt(0).toUpperCase();
+  $("chatCallActions").classList.remove("hidden");
+  $("sendForm").classList.remove("hidden");loadMessages(id);
+}
+function loadMessages(id){
+  if(stopMessageListener)stopMessageListener();const content=$("chatContent");content.replaceChildren();
+  stopMessageListener=db.collection("conversations").doc(id).collection("messages").orderBy("createdAt","asc").onSnapshot(snap=>{
+    content.replaceChildren();if(snap.empty){content.appendChild(placeholder("Début de votre conversation. Envoie ton premier message !"));return}
+    snap.forEach(doc=>{const data=doc.data(),bubble=document.createElement("div");bubble.className="bubble"+(data.senderId===currentUser.uid?" mine":"");
+      const body=document.createElement("div");body.textContent=data.text;const time=document.createElement("time");
+      time.textContent=data.createdAt?data.createdAt.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"Envoi...";
+      bubble.append(body,time);content.appendChild(bubble);
+    });content.scrollTop=content.scrollHeight;
+  },e=>{content.textContent="Impossible de charger les messages : "+friendlyError(e)});
+}
+$("sendForm").addEventListener("submit",async e=>{
+  e.preventDefault();const text=$("messageInput").value.trim();if(!text||!activeConversation)return;
+  const btn=$("sendForm").querySelector("button");btn.disabled=true;
+  try{await db.collection("conversations").doc(activeConversation).collection("messages").add({senderId:currentUser.uid,text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("messageInput").value=""}
+  catch(error){alert(friendlyError(error))}finally{btn.disabled=false}
+});
+
+// ===== APPELS AUDIO / VIDÉO : WebRTC + Firestore =====
+const rtcConfig={iceServers:[
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"}
+]};
+
+function showCallStatus(message){$("callStatus").textContent=message}
+function showCallOverlay(type,title){
+  callType=type;$("callTitle").textContent=title||("Appel "+(type==="video"?"vidéo":"audio"));
+  $("callVideos").classList.toggle("audio-only",type!=="video");
+  $("cameraCallBtn").classList.toggle("hidden",type!=="video");
+  $("callOverlay").classList.remove("hidden");
+}
+function hideCallOverlay(){
+  $("callOverlay").classList.add("hidden");
+  $("incomingCallActions").classList.add("hidden");$("activeCallControls").classList.add("hidden");
+  $("remoteVideo").srcObject=null;$("localVideo").srcObject=null;$("remoteAudio").srcObject=null;
+}
+function callError(error){
+  if(error&&error.name==="NotAllowedError")return "Autorise le micro et la caméra dans ton navigateur.";
+  if(error&&error.name==="NotFoundError")return "Aucun micro ou aucune caméra compatible n'a été détecté.";
+  if(error&&error.name==="NotReadableError")return "Le micro ou la caméra est déjà utilisé par une autre application.";
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return "Les appels nécessitent une connexion HTTPS et un navigateur compatible.";
+  return error&&error.message?error.message:"Impossible de démarrer l'appel.";
+}
+async function acquireCallMedia(type){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Les appels nécessitent une connexion HTTPS et un navigateur compatible.");
+  localCallStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"});
+  remoteCallStream=new MediaStream();
+  $("localVideo").srcObject=localCallStream;$("remoteVideo").srcObject=remoteCallStream;$("remoteAudio").srcObject=remoteCallStream;
+}
+function createPeerConnection(){
+  if(peerConnection)peerConnection.close();
+  peerConnection=new RTCPeerConnection(rtcConfig);pendingRemoteCandidates=[];
+  localCallStream.getTracks().forEach(track=>peerConnection.addTrack(track,localCallStream));
+  peerConnection.ontrack=event=>{
+    event.streams[0].getTracks().forEach(track=>{
+      if(!remoteCallStream.getTracks().some(existing=>existing.id===track.id))remoteCallStream.addTrack(track);
+    });
+    $("remoteVideo").srcObject=remoteCallStream;$("remoteAudio").srcObject=remoteCallStream;
+  };
+  peerConnection.onicecandidate=event=>{
+    if(!event.candidate)return;
+    const candidate=event.candidate.toJSON();
+    if(!activeCallRef||!callDocCreated){pendingLocalCandidates.push(candidate);return}
+    activeCallRef.collection(callRole==="caller"?"callerCandidates":"calleeCandidates").add(candidate)
+      .catch(error=>console.error("ICE candidate:",error));
+  };
+  peerConnection.onconnectionstatechange=()=>{
+    if(!peerConnection)return;
+    if(peerConnection.connectionState==="connected")showCallStatus("Appel connecté");
+    if(["failed","disconnected"].includes(peerConnection.connectionState))showCallStatus("Connexion instable. Vérifie ton réseau.");
+  };
+}
+async function flushLocalCandidates(){
+  if(!activeCallRef)return;
+  const collection=activeCallRef.collection(callRole==="caller"?"callerCandidates":"calleeCandidates");
+  while(pendingLocalCandidates.length){
+    const queued=pendingLocalCandidates.splice(0);
+    for(const candidate of queued)await collection.add(candidate);
+  }
+  callDocCreated=true;
+}
+async function flushRemoteCandidates(){
+  if(!peerConnection||!peerConnection.remoteDescription)return;
+  const queued=pendingRemoteCandidates.splice(0);
+  for(const candidate of queued){
+    try{await peerConnection.addIceCandidate(new RTCIceCandidate(candidate))}catch(error){console.warn("ICE distant:",error)}
+  }
+}
+function listenRemoteCandidates(){
+  if(stopCandidateListener)stopCandidateListener();
+  const collection=activeCallRef.collection(callRole==="caller"?"calleeCandidates":"callerCandidates");
+  stopCandidateListener=collection.onSnapshot(snapshot=>{
+    snapshot.docChanges().forEach(change=>{
+      if(change.type!=="added")return;
+      const candidate=change.doc.data();
+      if(peerConnection&&peerConnection.remoteDescription){
+        peerConnection.addIceCandidate(new RTCIceCandidate(candidate)).catch(error=>console.warn("ICE distant:",error));
+      }else pendingRemoteCandidates.push(candidate);
+    });
+  },error=>showCallStatus("Erreur réseau : "+callError(error)));
+}
+function listenToActiveCall(){
+  if(stopCallListener)stopCallListener();
+  stopCallListener=activeCallRef.onSnapshot(async snapshot=>{
+    if(!snapshot.exists){finishCall("L'appel n'existe plus.");return}
+    const data=snapshot.data();
+    if(data.status==="rejected"){finishCall("Appel refusé.");return}
+    if(data.status==="ended"){finishCall("Appel terminé.");return}
+    if(data.status==="missed"){finishCall("Appel manqué.");return}
+    if(callRole==="caller"&&data.answer&&peerConnection&&!peerConnection.remoteDescription){
+      try{
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+        await flushRemoteCandidates();$("activeCallControls").classList.remove("hidden");
+        showCallStatus("Connexion à l'appel...");
+      }catch(error){showCallStatus("Impossible de rejoindre l'appel : "+callError(error))}
+    }
+  },error=>showCallStatus("Erreur d'appel : "+callError(error)));
+}
+async function startCall(type){
+  if(!currentUser||!activeConversation||!activeOtherUid)return;
+  if(activeCallRef||incomingCallRef)return alert("Un appel est déjà en cours.");
+  if(!window.RTCPeerConnection)return alert("Ton navigateur ne prend pas en charge les appels WebRTC.");
+  showCallOverlay(type,"Appel "+(type==="video"?"vidéo":"audio")+" vers "+$("chatName").textContent);
+  showCallStatus("Activation du micro"+(type==="video"?" et de la caméra":"")+"...");
+  try{
+    const conversation=await db.collection("conversations").doc(activeConversation).get();
+    if(!conversation.exists||conversation.data().status!=="accepted"||
+       !conversation.data().participants.includes(currentUser.uid)||
+       !conversation.data().participants.includes(activeOtherUid))throw new Error("Cette conversation n'est plus disponible.");
+    await acquireCallMedia(type);
+    callRole="caller";activeCallRef=db.collection("calls").doc();createPeerConnection();
+    const offer=await peerConnection.createOffer();await peerConnection.setLocalDescription(offer);
+    await activeCallRef.set({
+      callerId:currentUser.uid,calleeId:activeOtherUid,conversationId:activeConversation,
+      type:type,status:"ringing",offer:{type:offer.type,sdp:offer.sdp},
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await flushLocalCandidates();listenRemoteCandidates();listenToActiveCall();
+    $("activeCallControls").classList.remove("hidden");showCallStatus("Appel en cours de sonnerie...");
+  }catch(error){
+    console.error(error);await finishCall("Impossible de lancer l'appel : "+callError(error),false);
+  }
+}
+function listenIncomingCalls(){
+  if(stopIncomingCallListener)stopIncomingCallListener();
+  stopIncomingCallListener=db.collection("calls")
+    .where("calleeId","==",currentUser.uid).where("status","==","ringing")
+    .onSnapshot(async snapshot=>{
+      if(activeCallRef||incomingCallRef)return;
+      const doc=snapshot.docs.find(item=>item.data().callerId!==currentUser.uid);
+      if(!doc)return;
+      incomingCallRef=doc.ref;const data=doc.data();let callerName="Un utilisateur";
+      try{const profile=await db.collection("users").doc(data.callerId).get();if(profile.exists)callerName=profile.data().username||callerName}catch(e){}
+      showCallOverlay(data.type,(data.type==="video"?"Appel vidéo de ":"Appel audio de ")+callerName);
+      showCallStatus("Quelqu'un t'appelle...");$("incomingCallActions").classList.remove("hidden");
+    },error=>console.error("Appels entrants:",error));
+}
+async function acceptCall(){
+  if(!incomingCallRef)return;
+  const ref=incomingCallRef;
+  try{
+    const snapshot=await ref.get();
+    if(!snapshot.exists||snapshot.data().status!=="ringing")throw new Error("Cet appel n'est plus disponible.");
+    const data=snapshot.data();
+    const conversation=await db.collection("conversations").doc(data.conversationId).get();
+    if(!conversation.exists||conversation.data().status!=="accepted"||!conversation.data().participants.includes(currentUser.uid))throw new Error("Cette conversation n'est plus autorisée.");
+    showCallStatus("Activation du micro"+(data.type==="video"?" et de la caméra":"")+"...");
+    await acquireCallMedia(data.type);
+    activeCallRef=ref;incomingCallRef=null;callRole="callee";callType=data.type;
+    createPeerConnection();await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+    listenRemoteCandidates();await flushRemoteCandidates();
+    const answer=await peerConnection.createAnswer();await peerConnection.setLocalDescription(answer);
+    await ref.update({status:"accepted",answer:{type:answer.type,sdp:answer.sdp},answeredAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await flushLocalCandidates();listenToActiveCall();
+    $("incomingCallActions").classList.add("hidden");$("activeCallControls").classList.remove("hidden");
+    showCallStatus("Connexion à l'appel...");
+  }catch(error){
+    console.error(error);try{await ref.update({status:"rejected"})}catch(e){}
+    incomingCallRef=null;await finishCall("Impossible de répondre : "+callError(error),false);
+  }
+}
+async function rejectCall(){
+  if(!incomingCallRef)return;
+  const ref=incomingCallRef;incomingCallRef=null;
+  try{await ref.update({status:"rejected"})}catch(error){console.error(error)}
+  hideCallOverlay();
+}
+async function finishCall(message,updateServer=true){
+  const ref=activeCallRef;activeCallRef=null;incomingCallRef=null;callDocCreated=false;
+  if(stopCallListener){stopCallListener();stopCallListener=null}
+  if(stopCandidateListener){stopCandidateListener();stopCandidateListener=null}
+  if(updateServer&&ref){
+    try{await ref.update({status:"ended",endedAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(error){console.warn(error)}
+  }
+  if(peerConnection){peerConnection.ontrack=null;peerConnection.onicecandidate=null;peerConnection.close();peerConnection=null}
+  if(localCallStream){localCallStream.getTracks().forEach(track=>track.stop());localCallStream=null}
+  if(remoteCallStream){remoteCallStream.getTracks().forEach(track=>track.stop());remoteCallStream=null}
+  pendingLocalCandidates=[];pendingRemoteCandidates=[];callRole=null;callType=null;
+  hideCallOverlay();if(message)setStatus("searchMessage",message);
+}
+$("audioCallBtn").addEventListener("click",()=>startCall("audio"));
+$("videoCallBtn").addEventListener("click",()=>startCall("video"));
+$("acceptCallBtn").addEventListener("click",acceptCall);
+$("rejectCallBtn").addEventListener("click",rejectCall);
+$("endCallBtn").addEventListener("click",()=>finishCall("Appel terminé."));
+$("muteCallBtn").addEventListener("click",()=>{
+  if(!localCallStream)return;const track=localCallStream.getAudioTracks()[0];if(!track)return;
+  track.enabled=!track.enabled;$("muteCallBtn").textContent=track.enabled?"Couper le micro":"Activer le micro";
+});
+$("cameraCallBtn").addEventListener("click",()=>{
+  if(!localCallStream)return;const track=localCallStream.getVideoTracks()[0];if(!track)return;
+  track.enabled=!track.enabled;$("cameraCallBtn").textContent=track.enabled?"Couper la caméra":"Activer la caméra";
+});
+
+
+$("logoutBtn").addEventListener("click",()=>auth.signOut());
+function stopListeners(){
+  [stopConversationListener,stopMessageListener,stopIncomingListener,stopOutgoingListener,stopIncomingCallListener].forEach(fn=>{if(fn)fn()});
+  stopConversationListener=stopMessageListener=stopIncomingListener=stopOutgoingListener=stopIncomingCallListener=null;
+  if(activeCallRef||incomingCallRef)finishCall("",false);
+  activeConversation=null;activeOtherUid=null;
+  $("chatCallActions").classList.add("hidden");
+}
+</script>
+</body>
+</html>
